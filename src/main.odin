@@ -1,0 +1,436 @@
+package main
+
+import "base:runtime"
+import "core:c"
+import "core:fmt"
+import "core:math"
+import "core:os"
+
+import glm "core:math/linalg/glsl"
+import gl "vendor:OpenGL"
+import glfw "vendor:glfw"
+
+GL_MAJOR_VERSION: c.int : 3
+GL_MINOR_VERSION :: 3
+
+SCR_WIDTH :: 800
+SCR_HEIGHT :: 600
+
+camera: Camera
+last_x: f32 = SCR_WIDTH / 2
+last_y: f32 = SCR_HEIGHT / 2
+first_mouse := true
+
+delta_time: f32 = 0
+last_frame: f32 = 0
+
+light_pos := glm.vec3{1.2, 1.0, 2.0}
+
+main :: proc() {
+	glfw_success := glfw.Init()
+	assert(glfw_success == true)
+	defer glfw.Terminate()
+
+	glfw.WindowHint(glfw.RESIZABLE, 1)
+	glfw.WindowHint(glfw.CONTEXT_VERSION_MAJOR, GL_MAJOR_VERSION)
+	glfw.WindowHint(glfw.CONTEXT_VERSION_MINOR, GL_MINOR_VERSION)
+	glfw.WindowHint(glfw.OPENGL_PROFILE, glfw.OPENGL_CORE_PROFILE)
+
+	window := glfw.CreateWindow(SCR_WIDTH, SCR_HEIGHT, "Learnopengl", nil, nil)
+	assert(window != nil)
+	defer glfw.DestroyWindow(window)
+
+	glfw.MakeContextCurrent(window)
+	glfw.SetFramebufferSizeCallback(window, framebuffer_size_callback)
+	glfw.SetCursorPosCallback(window, mouse_callback)
+	glfw.SetScrollCallback(window, scroll_callback)
+
+	glfw.SetInputMode(window, glfw.CURSOR, glfw.CURSOR_DISABLED)
+
+	gl.load_up_to(int(GL_MAJOR_VERSION), GL_MINOR_VERSION, glfw.gl_set_proc_address)
+
+	gl.Enable(gl.DEPTH_TEST)
+
+	camera = camera_new(glm.vec3{0, 0, 3})
+
+	vertex_source := string(#load("../res/shaders/vertex.glsl"))
+	fragment_source := string(#load("../res/shaders/fragment.glsl"))
+
+	lighting_shader, lighting_shader_ok := shader_create(
+		string(#load("../res/shaders/3.1.materials.vs")),
+		string(#load("../res/shaders/3.1.materials.fs")),
+	)
+	light_cube_shader, light_cube_shader_ok := shader_create(
+		string(#load("../res/shaders/3.1.light_cube.vs")),
+		string(#load("../res/shaders/3.1.light_cube.fs")),
+	)
+
+	if !light_cube_shader_ok || !lighting_shader_ok {
+		fmt.eprintln("Unable to load shaders")
+		os.exit(1)
+	}
+
+	vertices := [?]f32 {
+		-0.5,
+		-0.5,
+		-0.5,
+		0.0,
+		0.0,
+		-1.0,
+		0.5,
+		-0.5,
+		-0.5,
+		0.0,
+		0.0,
+		-1.0,
+		0.5,
+		0.5,
+		-0.5,
+		0.0,
+		0.0,
+		-1.0,
+		0.5,
+		0.5,
+		-0.5,
+		0.0,
+		0.0,
+		-1.0,
+		-0.5,
+		0.5,
+		-0.5,
+		0.0,
+		0.0,
+		-1.0,
+		-0.5,
+		-0.5,
+		-0.5,
+		0.0,
+		0.0,
+		-1.0,
+		-0.5,
+		-0.5,
+		0.5,
+		0.0,
+		0.0,
+		1.0,
+		0.5,
+		-0.5,
+		0.5,
+		0.0,
+		0.0,
+		1.0,
+		0.5,
+		0.5,
+		0.5,
+		0.0,
+		0.0,
+		1.0,
+		0.5,
+		0.5,
+		0.5,
+		0.0,
+		0.0,
+		1.0,
+		-0.5,
+		0.5,
+		0.5,
+		0.0,
+		0.0,
+		1.0,
+		-0.5,
+		-0.5,
+		0.5,
+		0.0,
+		0.0,
+		1.0,
+		-0.5,
+		0.5,
+		0.5,
+		-1.0,
+		0.0,
+		0.0,
+		-0.5,
+		0.5,
+		-0.5,
+		-1.0,
+		0.0,
+		0.0,
+		-0.5,
+		-0.5,
+		-0.5,
+		-1.0,
+		0.0,
+		0.0,
+		-0.5,
+		-0.5,
+		-0.5,
+		-1.0,
+		0.0,
+		0.0,
+		-0.5,
+		-0.5,
+		0.5,
+		-1.0,
+		0.0,
+		0.0,
+		-0.5,
+		0.5,
+		0.5,
+		-1.0,
+		0.0,
+		0.0,
+		0.5,
+		0.5,
+		0.5,
+		1.0,
+		0.0,
+		0.0,
+		0.5,
+		0.5,
+		-0.5,
+		1.0,
+		0.0,
+		0.0,
+		0.5,
+		-0.5,
+		-0.5,
+		1.0,
+		0.0,
+		0.0,
+		0.5,
+		-0.5,
+		-0.5,
+		1.0,
+		0.0,
+		0.0,
+		0.5,
+		-0.5,
+		0.5,
+		1.0,
+		0.0,
+		0.0,
+		0.5,
+		0.5,
+		0.5,
+		1.0,
+		0.0,
+		0.0,
+		-0.5,
+		-0.5,
+		-0.5,
+		0.0,
+		-1.0,
+		0.0,
+		0.5,
+		-0.5,
+		-0.5,
+		0.0,
+		-1.0,
+		0.0,
+		0.5,
+		-0.5,
+		0.5,
+		0.0,
+		-1.0,
+		0.0,
+		0.5,
+		-0.5,
+		0.5,
+		0.0,
+		-1.0,
+		0.0,
+		-0.5,
+		-0.5,
+		0.5,
+		0.0,
+		-1.0,
+		0.0,
+		-0.5,
+		-0.5,
+		-0.5,
+		0.0,
+		-1.0,
+		0.0,
+		-0.5,
+		0.5,
+		-0.5,
+		0.0,
+		1.0,
+		0.0,
+		0.5,
+		0.5,
+		-0.5,
+		0.0,
+		1.0,
+		0.0,
+		0.5,
+		0.5,
+		0.5,
+		0.0,
+		1.0,
+		0.0,
+		0.5,
+		0.5,
+		0.5,
+		0.0,
+		1.0,
+		0.0,
+		-0.5,
+		0.5,
+		0.5,
+		0.0,
+		1.0,
+		0.0,
+		-0.5,
+		0.5,
+		-0.5,
+		0.0,
+		1.0,
+		0.0,
+	}
+
+	VBO, cube_vao: u32
+
+	gl.GenVertexArrays(1, &cube_vao)
+	gl.GenBuffers(1, &VBO)
+
+	gl.BindBuffer(gl.ARRAY_BUFFER, VBO)
+	gl.BufferData(gl.ARRAY_BUFFER, size_of(vertices), &vertices, gl.STATIC_DRAW)
+
+	gl.BindVertexArray(cube_vao)
+
+	// Position
+	gl.VertexAttribPointer(0, 3, gl.FLOAT, gl.FALSE, 6 * size_of(f32), 0)
+	gl.EnableVertexAttribArray(0)
+
+	// Normal
+	gl.VertexAttribPointer(1, 3, gl.FLOAT, gl.FALSE, 6 * size_of(f32), 3 * size_of(f32))
+	gl.EnableVertexAttribArray(1)
+
+	light_cube_vao: u32
+	gl.GenVertexArrays(1, &light_cube_vao)
+	gl.BindVertexArray(light_cube_vao)
+
+	gl.BindBuffer(gl.ARRAY_BUFFER, VBO)
+
+	gl.VertexAttribPointer(0, 3, gl.FLOAT, gl.FALSE, 6 * size_of(f32), 0)
+	gl.EnableVertexAttribArray(0)
+
+	for !glfw.WindowShouldClose(window) {
+		current_frame := f32(glfw.GetTime())
+		delta_time = current_frame - last_frame
+		last_frame = current_frame
+
+		process_input(window)
+
+		gl.ClearColor(0.1, 0.1, 0.1, 1)
+		gl.Clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT)
+
+		gl.UseProgram(lighting_shader)
+		shader_set_vec3v(lighting_shader, "light.position", &light_pos)
+		shader_set_vec3v(lighting_shader, "viewPos", &camera.position)
+
+
+		light_color := glm.vec3 {
+			math.sin(current_frame * 2.0),
+			math.sin(current_frame * 0.7),
+			math.sin(current_frame * 1.3),
+		}
+		diffuse_color := light_color * glm.vec3(0.5)
+		ambient_color := diffuse_color * glm.vec3(0.2)
+		shader_set_vec3v(lighting_shader, "light.ambient", &ambient_color)
+		shader_set_vec3v(lighting_shader, "light.diffuse", &diffuse_color)
+		shader_set_vec3(lighting_shader, "light.specular", 1, 1, 1)
+
+		shader_set_vec3(lighting_shader, "material.ambient", 1, 0.5, 0.31)
+		shader_set_vec3(lighting_shader, "material.diffuse", 1, 0.5, 0.31)
+		shader_set_vec3(lighting_shader, "material.specular", 0.5, 0.5, 0.5)
+		shader_set_float(lighting_shader, "material.shininess", 32)
+
+		projection := glm.mat4Perspective(
+			glm.radians(camera.zoom),
+			f32(SCR_WIDTH) / f32(SCR_HEIGHT),
+			0.1,
+			100,
+		)
+		view := camera_get_view_matrix(&camera)
+		shader_set_mat4(lighting_shader, "projection", &projection)
+		shader_set_mat4(lighting_shader, "view", &view)
+
+		model := glm.mat4(1.0)
+		shader_set_mat4(lighting_shader, "model", &model)
+
+		gl.BindVertexArray(cube_vao)
+		gl.DrawArrays(gl.TRIANGLES, 0, 36)
+
+		shader_use(light_cube_shader)
+		shader_set_mat4(light_cube_shader, "projection", &projection)
+		shader_set_mat4(light_cube_shader, "view", &view)
+		model = model * glm.mat4(1.0)
+		model = model * glm.mat4Translate(light_pos)
+		model = model * glm.mat4Scale(0.2)
+		shader_set_mat4(light_cube_shader, "model", &model)
+
+		gl.BindVertexArray(light_cube_vao)
+		gl.DrawArrays(gl.TRIANGLES, 0, 36)
+
+		glfw.SwapBuffers(window)
+		glfw.PollEvents()
+	}
+
+	gl.DeleteVertexArrays(1, &cube_vao)
+	gl.DeleteVertexArrays(1, &light_cube_vao)
+
+	gl.DeleteBuffers(1, &VBO)
+
+	gl.DeleteProgram(light_cube_shader)
+	gl.DeleteProgram(lighting_shader)
+}
+
+process_input :: proc(window: glfw.WindowHandle) {
+	if (glfw.GetKey(window, glfw.KEY_ESCAPE) == glfw.PRESS) {
+		glfw.SetWindowShouldClose(window, true)
+	}
+
+	if glfw.GetKey(window, glfw.KEY_W) == glfw.PRESS {
+		camera_process_keyboard(&camera, .FORWARD, delta_time)
+	}
+	if glfw.GetKey(window, glfw.KEY_S) == glfw.PRESS {
+		camera_process_keyboard(&camera, .BACKWARD, delta_time)
+	}
+	if glfw.GetKey(window, glfw.KEY_A) == glfw.PRESS {
+		camera_process_keyboard(&camera, .LEFT, delta_time)
+	}
+	if glfw.GetKey(window, glfw.KEY_D) == glfw.PRESS {
+		camera_process_keyboard(&camera, .RIGHT, delta_time)
+	}
+}
+
+framebuffer_size_callback :: proc "c" (window: glfw.WindowHandle, width, height: i32) {
+	gl.Viewport(0, 0, width, height)
+}
+
+mouse_callback :: proc "c" (window: glfw.WindowHandle, xposIn, yposIn: f64) {
+	context = runtime.default_context()
+	xpos := f32(xposIn)
+	ypos := f32(yposIn)
+
+	if first_mouse {
+		last_x = xpos
+		last_y = ypos
+		first_mouse = false
+	}
+
+	xoffset := xpos - last_x
+	yoffset := last_y - ypos
+
+	last_x = xpos
+	last_y = ypos
+
+	camera_process_mouse_movement(&camera, xoffset, yoffset)
+}
+
+scroll_callback :: proc "c" (window: glfw.WindowHandle, xoffset, yoffset: f64) {
+	context = runtime.default_context()
+	camera_process_mouse_scroll(&camera, f32(yoffset))
+}
