@@ -362,6 +362,19 @@ main :: proc() {
 		1.0,
 	}
 
+	cube_positions := [?]glm.vec3 {
+		{0.0, 0.0, 0.0},
+		{2.0, 5.0, -15.0},
+		{-1.5, -2.2, -2.5},
+		{-3.8, -2.0, -12.3},
+		{2.4, -0.4, -3.5},
+		{-1.7, 3.0, -7.5},
+		{1.3, -2.0, -2.5},
+		{1.5, 2.0, -2.5},
+		{1.5, 0.2, -1.5},
+		{-1.3, 1.0, -1.5},
+	}
+
 	VBO, cube_vao: u32
 
 	gl.GenVertexArrays(1, &cube_vao)
@@ -420,18 +433,11 @@ main :: proc() {
 		gl.Clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT)
 
 		gl.UseProgram(lighting_shader)
-		shader_set_vec3v(lighting_shader, "light.position", &light_pos)
+		shader_set_vec3(lighting_shader, "light.direction", -0.2, -1, -0.3)
 		shader_set_vec3v(lighting_shader, "viewPos", &camera.position)
 
-		light_color := glm.vec3 {
-			math.sin(current_frame * 2.0),
-			math.sin(current_frame * 0.7),
-			math.sin(current_frame * 1.3),
-		}
-		diffuse_color := light_color * glm.vec3(0.5)
-		ambient_color := diffuse_color * glm.vec3(0.2)
-		shader_set_vec3v(lighting_shader, "light.ambient", &ambient_color)
-		shader_set_vec3v(lighting_shader, "light.diffuse", &diffuse_color)
+		shader_set_vec3(lighting_shader, "light.ambient", 0.2, 0.2, 0.2)
+		shader_set_vec3(lighting_shader, "light.diffuse", 0.5, 0.5, 0.5)
 		shader_set_vec3(lighting_shader, "light.specular", 1, 1, 1)
 
 		shader_set_float(lighting_shader, "material.shininess", 32)
@@ -456,18 +462,27 @@ main :: proc() {
 		gl.BindTexture(gl.TEXTURE_2D, specular_map)
 
 		gl.BindVertexArray(cube_vao)
-		gl.DrawArrays(gl.TRIANGLES, 0, 36)
+		// gl.DrawArrays(gl.TRIANGLES, 0, 36)
 
-		shader_use(light_cube_shader)
-		shader_set_mat4(light_cube_shader, "projection", &projection)
-		shader_set_mat4(light_cube_shader, "view", &view)
-		model = model * glm.mat4(1.0)
-		model = model * glm.mat4Translate(light_pos)
-		model = model * glm.mat4Scale(0.2)
-		shader_set_mat4(light_cube_shader, "model", &model)
+		for i := 0; i < 10; i += 1 {
+			model := glm.mat4(1.0)
+			model = model * glm.mat4Translate(cube_positions[i])
+			angle: f32 = 20.0 * f32(i)
+			model = model * glm.mat4Rotate({1.0, 0.3, 0.5}, glm.radians(angle))
+			shader_set_mat4(lighting_shader, "model", &model)
+			gl.DrawArrays(gl.TRIANGLES, 0, 36)
+		}
 
-		gl.BindVertexArray(light_cube_vao)
-		gl.DrawArrays(gl.TRIANGLES, 0, 36)
+		// shader_use(light_cube_shader)
+		// shader_set_mat4(light_cube_shader, "projection", &projection)
+		// shader_set_mat4(light_cube_shader, "view", &view)
+		// model = model * glm.mat4(1.0)
+		// model = model * glm.mat4Translate(light_pos)
+		// model = model * glm.mat4Scale(0.2)
+		// shader_set_mat4(light_cube_shader, "model", &model)
+		//
+		// gl.BindVertexArray(light_cube_vao)
+		// gl.DrawArrays(gl.TRIANGLES, 0, 36)
 
 		glfw.SwapBuffers(window)
 		glfw.PollEvents()
