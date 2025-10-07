@@ -13,7 +13,7 @@ Camera_Movement :: enum {
 YAW :: -90.0
 PITCH :: 0.0
 SPEED :: 2.5
-SENSITIVITY :: 0.1
+SENSITIVITY :: 0.005
 ZOOM :: 45.0
 
 Camera :: struct {

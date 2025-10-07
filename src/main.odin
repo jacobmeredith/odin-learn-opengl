@@ -41,6 +41,7 @@ main :: proc() {
 	defer glfw.DestroyWindow(window)
 
 	glfw.MakeContextCurrent(window)
+	glfw.SwapInterval(1)
 	glfw.SetFramebufferSizeCallback(window, framebuffer_size_callback)
 	glfw.SetCursorPosCallback(window, mouse_callback)
 	glfw.SetScrollCallback(window, scroll_callback)
@@ -77,47 +78,71 @@ main :: proc() {
 		0.0,
 		0.0,
 		-1.0,
+		0.0,
+		0.0,
 		0.5,
 		-0.5,
 		-0.5,
 		0.0,
 		0.0,
 		-1.0,
+		1.0,
+		0.0,
 		0.5,
 		0.5,
 		-0.5,
 		0.0,
 		0.0,
 		-1.0,
+		1.0,
+		1.0,
 		0.5,
 		0.5,
 		-0.5,
 		0.0,
 		0.0,
 		-1.0,
+		1.0,
+		1.0,
 		-0.5,
 		0.5,
 		-0.5,
 		0.0,
 		0.0,
 		-1.0,
+		0.0,
+		1.0,
 		-0.5,
 		-0.5,
 		-0.5,
 		0.0,
 		0.0,
 		-1.0,
+		0.0,
+		0.0,
 		-0.5,
 		-0.5,
 		0.5,
 		0.0,
 		0.0,
 		1.0,
+		0.0,
+		0.0,
 		0.5,
 		-0.5,
 		0.5,
 		0.0,
 		0.0,
+		1.0,
+		1.0,
+		0.0,
+		0.5,
+		0.5,
+		0.5,
+		0.0,
+		0.0,
+		1.0,
+		1.0,
 		1.0,
 		0.5,
 		0.5,
@@ -125,16 +150,14 @@ main :: proc() {
 		0.0,
 		0.0,
 		1.0,
-		0.5,
-		0.5,
-		0.5,
-		0.0,
-		0.0,
+		1.0,
 		1.0,
 		-0.5,
 		0.5,
 		0.5,
 		0.0,
+		0.0,
+		1.0,
 		0.0,
 		1.0,
 		-0.5,
@@ -143,34 +166,6 @@ main :: proc() {
 		0.0,
 		0.0,
 		1.0,
-		-0.5,
-		0.5,
-		0.5,
-		-1.0,
-		0.0,
-		0.0,
-		-0.5,
-		0.5,
-		-0.5,
-		-1.0,
-		0.0,
-		0.0,
-		-0.5,
-		-0.5,
-		-0.5,
-		-1.0,
-		0.0,
-		0.0,
-		-0.5,
-		-0.5,
-		-0.5,
-		-1.0,
-		0.0,
-		0.0,
-		-0.5,
-		-0.5,
-		0.5,
-		-1.0,
 		0.0,
 		0.0,
 		-0.5,
@@ -179,11 +174,55 @@ main :: proc() {
 		-1.0,
 		0.0,
 		0.0,
+		1.0,
+		0.0,
+		-0.5,
+		0.5,
+		-0.5,
+		-1.0,
+		0.0,
+		0.0,
+		1.0,
+		1.0,
+		-0.5,
+		-0.5,
+		-0.5,
+		-1.0,
+		0.0,
+		0.0,
+		0.0,
+		1.0,
+		-0.5,
+		-0.5,
+		-0.5,
+		-1.0,
+		0.0,
+		0.0,
+		0.0,
+		1.0,
+		-0.5,
+		-0.5,
+		0.5,
+		-1.0,
+		0.0,
+		0.0,
+		0.0,
+		0.0,
+		-0.5,
+		0.5,
+		0.5,
+		-1.0,
+		0.0,
+		0.0,
+		1.0,
+		0.0,
 		0.5,
 		0.5,
 		0.5,
 		1.0,
 		0.0,
+		0.0,
+		1.0,
 		0.0,
 		0.5,
 		0.5,
@@ -191,28 +230,78 @@ main :: proc() {
 		1.0,
 		0.0,
 		0.0,
+		1.0,
+		1.0,
 		0.5,
 		-0.5,
 		-0.5,
 		1.0,
 		0.0,
 		0.0,
+		0.0,
+		1.0,
 		0.5,
 		-0.5,
 		-0.5,
 		1.0,
 		0.0,
 		0.0,
+		0.0,
+		1.0,
 		0.5,
 		-0.5,
 		0.5,
 		1.0,
 		0.0,
 		0.0,
+		0.0,
+		0.0,
 		0.5,
 		0.5,
 		0.5,
 		1.0,
+		0.0,
+		0.0,
+		1.0,
+		0.0,
+		-0.5,
+		-0.5,
+		-0.5,
+		0.0,
+		-1.0,
+		0.0,
+		0.0,
+		1.0,
+		0.5,
+		-0.5,
+		-0.5,
+		0.0,
+		-1.0,
+		0.0,
+		1.0,
+		1.0,
+		0.5,
+		-0.5,
+		0.5,
+		0.0,
+		-1.0,
+		0.0,
+		1.0,
+		0.0,
+		0.5,
+		-0.5,
+		0.5,
+		0.0,
+		-1.0,
+		0.0,
+		1.0,
+		0.0,
+		-0.5,
+		-0.5,
+		0.5,
+		0.0,
+		-1.0,
+		0.0,
 		0.0,
 		0.0,
 		-0.5,
@@ -221,45 +310,29 @@ main :: proc() {
 		0.0,
 		-1.0,
 		0.0,
-		0.5,
-		-0.5,
-		-0.5,
 		0.0,
-		-1.0,
-		0.0,
-		0.5,
-		-0.5,
-		0.5,
-		0.0,
-		-1.0,
-		0.0,
-		0.5,
-		-0.5,
-		0.5,
-		0.0,
-		-1.0,
-		0.0,
-		-0.5,
-		-0.5,
-		0.5,
-		0.0,
-		-1.0,
-		0.0,
-		-0.5,
-		-0.5,
-		-0.5,
-		0.0,
-		-1.0,
-		0.0,
+		1.0,
 		-0.5,
 		0.5,
 		-0.5,
 		0.0,
 		1.0,
 		0.0,
+		0.0,
+		1.0,
 		0.5,
 		0.5,
 		-0.5,
+		0.0,
+		1.0,
+		0.0,
+		1.0,
+		1.0,
+		0.5,
+		0.5,
+		0.5,
+		0.0,
+		1.0,
 		0.0,
 		1.0,
 		0.0,
@@ -269,10 +342,6 @@ main :: proc() {
 		0.0,
 		1.0,
 		0.0,
-		0.5,
-		0.5,
-		0.5,
-		0.0,
 		1.0,
 		0.0,
 		-0.5,
@@ -281,12 +350,16 @@ main :: proc() {
 		0.0,
 		1.0,
 		0.0,
+		0.0,
+		0.0,
 		-0.5,
 		0.5,
 		-0.5,
 		0.0,
 		1.0,
 		0.0,
+		0.0,
+		1.0,
 	}
 
 	VBO, cube_vao: u32
@@ -300,12 +373,16 @@ main :: proc() {
 	gl.BindVertexArray(cube_vao)
 
 	// Position
-	gl.VertexAttribPointer(0, 3, gl.FLOAT, gl.FALSE, 6 * size_of(f32), 0)
+	gl.VertexAttribPointer(0, 3, gl.FLOAT, gl.FALSE, 8 * size_of(f32), 0)
 	gl.EnableVertexAttribArray(0)
 
 	// Normal
-	gl.VertexAttribPointer(1, 3, gl.FLOAT, gl.FALSE, 6 * size_of(f32), 3 * size_of(f32))
+	gl.VertexAttribPointer(1, 3, gl.FLOAT, gl.FALSE, 8 * size_of(f32), 3 * size_of(f32))
 	gl.EnableVertexAttribArray(1)
+
+	// Texture coordinate
+	gl.VertexAttribPointer(2, 2, gl.FLOAT, gl.FALSE, 8 * size_of(f32), 6 * size_of(f32))
+	gl.EnableVertexAttribArray(2)
 
 	light_cube_vao: u32
 	gl.GenVertexArrays(1, &light_cube_vao)
@@ -313,8 +390,24 @@ main :: proc() {
 
 	gl.BindBuffer(gl.ARRAY_BUFFER, VBO)
 
-	gl.VertexAttribPointer(0, 3, gl.FLOAT, gl.FALSE, 6 * size_of(f32), 0)
+	gl.VertexAttribPointer(0, 3, gl.FLOAT, gl.FALSE, 8 * size_of(f32), 0)
 	gl.EnableVertexAttribArray(0)
+
+	diffuse_map, diffuse_map_ok := texture_load("res/assets/container2.png")
+	if !diffuse_map_ok {
+		fmt.eprintln("Unable to load diffuse map texture")
+		os.exit(1)
+	}
+
+	specular_map, specular_map_ok := texture_load("res/assets/container2_specular.png")
+	if !specular_map_ok {
+		fmt.eprintln("Unable to load specular map texture")
+		os.exit(1)
+	}
+
+	shader_use(lighting_shader)
+	shader_set_int(lighting_shader, "material.diffuse", 0)
+	shader_set_int(lighting_shader, "material.specular", 1)
 
 	for !glfw.WindowShouldClose(window) {
 		current_frame := f32(glfw.GetTime())
@@ -330,7 +423,6 @@ main :: proc() {
 		shader_set_vec3v(lighting_shader, "light.position", &light_pos)
 		shader_set_vec3v(lighting_shader, "viewPos", &camera.position)
 
-
 		light_color := glm.vec3 {
 			math.sin(current_frame * 2.0),
 			math.sin(current_frame * 0.7),
@@ -342,9 +434,6 @@ main :: proc() {
 		shader_set_vec3v(lighting_shader, "light.diffuse", &diffuse_color)
 		shader_set_vec3(lighting_shader, "light.specular", 1, 1, 1)
 
-		shader_set_vec3(lighting_shader, "material.ambient", 1, 0.5, 0.31)
-		shader_set_vec3(lighting_shader, "material.diffuse", 1, 0.5, 0.31)
-		shader_set_vec3(lighting_shader, "material.specular", 0.5, 0.5, 0.5)
 		shader_set_float(lighting_shader, "material.shininess", 32)
 
 		projection := glm.mat4Perspective(
@@ -359,6 +448,12 @@ main :: proc() {
 
 		model := glm.mat4(1.0)
 		shader_set_mat4(lighting_shader, "model", &model)
+
+		gl.ActiveTexture(gl.TEXTURE0)
+		gl.BindTexture(gl.TEXTURE_2D, diffuse_map)
+
+		gl.ActiveTexture(gl.TEXTURE1)
+		gl.BindTexture(gl.TEXTURE_2D, specular_map)
 
 		gl.BindVertexArray(cube_vao)
 		gl.DrawArrays(gl.TRIANGLES, 0, 36)
