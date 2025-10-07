@@ -433,13 +433,15 @@ main :: proc() {
 		gl.Clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT)
 
 		gl.UseProgram(lighting_shader)
-		shader_set_vec3v(lighting_shader, "light.position", &light_pos)
+		shader_set_vec3v(lighting_shader, "light.position", &camera.position)
+		shader_set_vec3v(lighting_shader, "light.direction", &camera.front)
+		shader_set_float(lighting_shader, "light.cutOff", glm.cos_f32(glm.radians_f32(12.5)))
+		shader_set_float(lighting_shader, "light.outerCutOff", glm.cos_f32(glm.radians_f32(17.5)))
 		shader_set_vec3v(lighting_shader, "viewPos", &camera.position)
 
-		shader_set_vec3(lighting_shader, "light.ambient", 0.2, 0.2, 0.2)
-		shader_set_vec3(lighting_shader, "light.diffuse", 0.5, 0.5, 0.5)
+		shader_set_vec3(lighting_shader, "light.ambient", 0.1, 0.1, 0.1)
+		shader_set_vec3(lighting_shader, "light.diffuse", 0.8, 0.8, 0.8)
 		shader_set_vec3(lighting_shader, "light.specular", 1, 1, 1)
-
 		shader_set_float(lighting_shader, "light.constant", 1)
 		shader_set_float(lighting_shader, "light.linear", 0.09)
 		shader_set_float(lighting_shader, "light.quadratic", 0.032)
@@ -477,16 +479,16 @@ main :: proc() {
 			gl.DrawArrays(gl.TRIANGLES, 0, 36)
 		}
 
-		shader_use(light_cube_shader)
-		shader_set_mat4(light_cube_shader, "projection", &projection)
-		shader_set_mat4(light_cube_shader, "view", &view)
-		model = model * glm.mat4(1.0)
-		model = model * glm.mat4Translate(light_pos)
-		model = model * glm.mat4Scale(0.2)
-		shader_set_mat4(light_cube_shader, "model", &model)
-
-		gl.BindVertexArray(light_cube_vao)
-		gl.DrawArrays(gl.TRIANGLES, 0, 36)
+		// shader_use(light_cube_shader)
+		// shader_set_mat4(light_cube_shader, "projection", &projection)
+		// shader_set_mat4(light_cube_shader, "view", &view)
+		// model = model * glm.mat4(1.0)
+		// model = model * glm.mat4Translate(light_pos)
+		// model = model * glm.mat4Scale(0.2)
+		// shader_set_mat4(light_cube_shader, "model", &model)
+		//
+		// gl.BindVertexArray(light_cube_vao)
+		// gl.DrawArrays(gl.TRIANGLES, 0, 36)
 
 		glfw.SwapBuffers(window)
 		glfw.PollEvents()
