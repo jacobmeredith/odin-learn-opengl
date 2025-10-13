@@ -5,6 +5,7 @@ import "core:c"
 import "core:fmt"
 import "core:math"
 import "core:os"
+import "core:strings"
 
 import glm "core:math/linalg/glsl"
 import gl "vendor:OpenGL"
@@ -24,7 +25,7 @@ first_mouse := true
 delta_time: f32 = 0
 last_frame: f32 = 0
 
-light_pos := glm.vec3{1.2, 1.0, 2.0}
+point_light_positions := [4]glm.vec3{{0.7, 0.2, 2}, {2.3, -3.3, -4}, {-4, 2, -12}, {0, 0, -3}}
 
 main :: proc() {
 	glfw_success := glfw.Init()
@@ -433,20 +434,73 @@ main :: proc() {
 		gl.Clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT)
 
 		gl.UseProgram(lighting_shader)
-		shader_set_vec3v(lighting_shader, "light.position", &camera.position)
-		shader_set_vec3v(lighting_shader, "light.direction", &camera.front)
-		shader_set_float(lighting_shader, "light.cutOff", glm.cos_f32(glm.radians_f32(12.5)))
-		shader_set_float(lighting_shader, "light.outerCutOff", glm.cos_f32(glm.radians_f32(17.5)))
 		shader_set_vec3v(lighting_shader, "viewPos", &camera.position)
-
-		shader_set_vec3(lighting_shader, "light.ambient", 0.1, 0.1, 0.1)
-		shader_set_vec3(lighting_shader, "light.diffuse", 0.8, 0.8, 0.8)
-		shader_set_vec3(lighting_shader, "light.specular", 1, 1, 1)
-		shader_set_float(lighting_shader, "light.constant", 1)
-		shader_set_float(lighting_shader, "light.linear", 0.09)
-		shader_set_float(lighting_shader, "light.quadratic", 0.032)
-
 		shader_set_float(lighting_shader, "material.shininess", 32)
+
+		shader_set_vec3(lighting_shader, "dirLight.direction", -0.2, -1, -0.3)
+		shader_set_vec3(lighting_shader, "dirLight.ambient", 0.05, 0.05, 0.05)
+		shader_set_vec3(lighting_shader, "dirLight.diffuse", 0.4, 0.4, 0.4)
+		shader_set_vec3(lighting_shader, "dirLight.specular", 0.5, 0.5, 0.5)
+
+		for i := 0; i < len(point_light_positions); i += 1 {
+
+			shader_set_vec3v(
+				lighting_shader,
+				strings.clone_to_cstring(fmt.tprintf("pointLights[%v].position", i)),
+				&point_light_positions[i],
+			)
+			shader_set_vec3(
+				lighting_shader,
+				strings.clone_to_cstring(fmt.tprintf("pointLights[%v].ambient", i)),
+				0.05,
+				0.05,
+				0.05,
+			)
+			shader_set_vec3(
+				lighting_shader,
+				strings.clone_to_cstring(fmt.tprintf("pointLights[%v].diffuse", i)),
+				0.8,
+				0.8,
+				0.8,
+			)
+			shader_set_vec3(
+				lighting_shader,
+				strings.clone_to_cstring(fmt.tprintf("pointLights[%v].specular", i)),
+				1.0,
+				1.0,
+				1.0,
+			)
+			shader_set_float(
+				lighting_shader,
+				strings.clone_to_cstring(fmt.tprintf("pointLights[%v].constant", i)),
+				1.0,
+			)
+			shader_set_float(
+				lighting_shader,
+				strings.clone_to_cstring(fmt.tprintf("pointLights[%v].linear", i)),
+				0.09,
+			)
+			shader_set_float(
+				lighting_shader,
+				strings.clone_to_cstring(fmt.tprintf("pointLights[%v].quadratic", i)),
+				0.032,
+			)
+		}
+
+		shader_set_vec3v(lighting_shader, "spotLight.position", &camera.position)
+		shader_set_vec3v(lighting_shader, "spotLight.direction", &camera.front)
+		shader_set_vec3(lighting_shader, "spotLight.ambient", 0.0, 0.0, 0.0)
+		shader_set_vec3(lighting_shader, "spotLight.diffuse", 1.0, 1.0, 1.0)
+		shader_set_vec3(lighting_shader, "spotLight.specular", 1.0, 1.0, 1.0)
+		shader_set_float(lighting_shader, "spotLight.constant", 1.0)
+		shader_set_float(lighting_shader, "spotLight.linear", 0.09)
+		shader_set_float(lighting_shader, "spotLight.quadratic", 0.032)
+		shader_set_float(lighting_shader, "spotLight.cutOff", glm.cos_f32(glm.radians_f32(12.5)))
+		shader_set_float(
+			lighting_shader,
+			"spotLight.outerCutOff",
+			glm.cos_f32(glm.radians_f32(15.0)),
+		)
 
 		projection := glm.mat4Perspective(
 			glm.radians(camera.zoom),
@@ -476,6 +530,20 @@ main :: proc() {
 			angle: f32 = 20.0 * f32(i)
 			model = model * glm.mat4Rotate({1.0, 0.3, 0.5}, glm.radians(angle))
 			shader_set_mat4(lighting_shader, "model", &model)
+			gl.DrawArrays(gl.TRIANGLES, 0, 36)
+		}
+
+		shader_use(light_cube_shader)
+		shader_set_mat4(light_cube_shader, "projection", &projection)
+		shader_set_mat4(light_cube_shader, "view", &view)
+
+		gl.BindVertexArray(light_cube_vao)
+		for i := 0; i < len(point_light_positions); i += 1 {
+			model := model * glm.mat4(1.0)
+			model = model * glm.mat4Translate(point_light_positions[i])
+			model = model * glm.mat4Scale(0.2)
+			shader_set_mat4(light_cube_shader, "model", &model)
+
 			gl.DrawArrays(gl.TRIANGLES, 0, 36)
 		}
 
